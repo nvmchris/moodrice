@@ -1,0 +1,21 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm git shellcheck shfmt
+      - uses: actions/checkout@v4
+      - name: shellcheck and shfmt
+        run: |
+          git config --global --add safe.directory "$PWD"
+          mapfile -t files < <(shfmt -f .)
+          [ "${#files[@]}" -gt 0 ] || { echo "no shell scripts yet"; exit 0; }
+          shellcheck "${files[@]}"
+          shfmt -d "${files[@]}"

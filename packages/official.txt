@@ -1,0 +1,30 @@
+# Packages from the official Arch repositories (core, extra).
+
+# Desktop
+hyprland
+noctalia
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+polkit
+pipewire
+wireplumber
+wl-clipboard
+
+# Apps used by the key binds and configs
+kitty
+thunar
+firefox
+fish
+btop
+fastfetch
+
+# Look
+ttf-jetbrains-mono-nerd
+qt5-wayland
+qt6-wayland
+
+# Used by install.sh, moodrice and Noctalia's hooks
+diffutils
+git
+procps-ng
+util-linux

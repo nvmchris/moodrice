@@ -1,0 +1,79 @@
+# moodrice theme "cozy". Copied to ~/.config/noctalia/zz-moodrice.toml by moodrice; edit it here.
+
+[bar.default]
+radius = 8
+capsule_radius = 8
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "home"
+members = ["launcher", "clock"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "g1"
+members = ["temp", "sysmon_2", "sysmon_3"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "title"
+members = ["active_window"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "spaces"
+members = ["workspaces"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "sound"
+members = ["media", "bar_visualizer"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "tray"
+members = ["tray"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[[bar.default.capsule_group]]
+border = ""
+fill = "surface_container"
+id = "status"
+members = ["notifications", "network", "volume", "session"]
+opacity = 1.0
+padding = 12.0
+radius = 8.0
+
+[shell]
+corner_radius_scale = 0.7
+
+[shell.panel]
+transparency_mode = "soft"
+
+[theme]
+source = "wallpaper"
+wallpaper_scheme = "vibrant"
+terminal_colors = "standard"

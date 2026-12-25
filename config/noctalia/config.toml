@@ -1,0 +1,125 @@
+# moodrice base config for Noctalia. Themes overlay it with zz-moodrice.toml.
+# Changes made in Noctalia's settings window are saved elsewhere and win over this.
+
+[bar.default]
+background_opacity = 0.0
+capsule_thickness = 1.0
+thickness = 38
+margin_edge = 8
+margin_ends = 14
+padding = 0
+radius = 8
+shadow = false
+widget_spacing = 8
+concave_edge_corners = false
+start = ["group:home", "group:g1", "group:title"]
+center = ["group:spaces"]
+end = ["group:sound", "group:tray", "group:status"]
+
+[[bar.default.capsule_group]]
+id = "home"
+members = ["launcher", "clock"]
+fill = "surface_container"
+padding = 12.0
+
+[[bar.default.capsule_group]]
+id = "g1"
+members = ["temp", "sysmon_2", "sysmon_3"]
+fill = "surface_container"
+padding = 12.0
+
+[[bar.default.capsule_group]]
+id = "title"
+members = ["active_window"]
+fill = "surface_container"
+padding = 12.0
+
+[[bar.default.capsule_group]]
+id = "spaces"
+members = ["workspaces"]
+fill = "surface_container"
+padding = 12.0
+
+[[bar.default.capsule_group]]
+id = "sound"
+members = ["media", "bar_visualizer"]
+fill = "surface_container"
+padding = 12.0
+
+[[bar.default.capsule_group]]
+id = "tray"
+members = ["tray"]
+fill = "surface_container"
+padding = 12.0
+
+[[bar.default.capsule_group]]
+id = "status"
+members = ["notifications", "network", "volume", "session"]
+fill = "surface_container"
+padding = 12.0
+
+[shell]
+polkit_agent = true
+
+[theme]
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "vibrant"
+
+[theme.templates]
+# gtk3, gtk4 and qt are left out: they edit files that install.sh does not back up.
+builtin_ids = ["btop", "kitty", "hyprland"]
+# Community templates are fetched from the network.
+enable_community_templates = false
+
+[widget.launcher]
+color = "primary"
+
+[widget.clock]
+color = "on_surface"
+format = "{:%H:%M %a %d %b}"
+
+[widget.temp]
+show_value = false
+
+[widget.sysmon_2]
+type = "sysmon"
+stat = "cpu_usage"
+glyph = "cpu-2"
+show_value = false
+
+[widget.sysmon_3]
+type = "sysmon"
+stat = "ram_used"
+
+[widget.media]
+hide_when_no_media = true
+title_scroll = "on_hover"
+
+[widget.bar_visualizer]
+type = "audio_visualizer"
+
+[widget.tray]
+capsule = false
+
+[widget.network]
+color = "on_surface"
+
+[widget.notifications]
+color = "on_surface"
+
+[widget.volume]
+color = "on_surface"
+
+[widget.session]
+color = "error"
+
+[widget.workspaces]
+capsule = false
+show_labels = false
+pill_scale = 0.8
+active_pill_size = 2.5
+inactive_pill_size = 1.0
+focused_color = "primary"
+occupied_color = "secondary"
+empty_color = "outline_variant"

@@ -1,0 +1,78 @@
+# moodrice theme "dusk". Copied to ~/.config/noctalia/zz-moodrice.toml by moodrice; edit it here.
+
+[bar.default]
+radius = 14
+capsule_radius = 14
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "home"
+members = ["launcher", "clock"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "g1"
+members = ["temp", "sysmon_2", "sysmon_3"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "title"
+members = ["active_window"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "spaces"
+members = ["workspaces"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "sound"
+members = ["media", "bar_visualizer"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "tray"
+members = ["tray"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[[bar.default.capsule_group]]
+border = "outline_variant"
+fill = "surface_container"
+id = "status"
+members = ["notifications", "network", "volume", "session"]
+opacity = 0.75
+padding = 12.0
+radius = 14.0
+
+[shell]
+corner_radius_scale = 1.2
+
+[shell.panel]
+transparency_mode = "glass"
+
+[theme]
+source = "custom"
+custom_palette = "MoodriceDusk"

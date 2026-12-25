@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+# Switch moodrice themes.
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+usage: moodrice <command>
+
+  list          list themes
+  current       show the active theme
+  next          switch to the following theme
+  menu          pick a theme in Noctalia's launcher
+  set <name>    switch to a theme (also: moodrice <name>)
+  refresh       re-apply the active theme if its files changed
+  sync          set the wallpaper left over from a switch without Noctalia
+
+Own themes go in ~/.config/moodrice/themes/<name>/.
+USAGE
+}
+
+die() {
+  echo "moodrice: $*" >&2
+  exit 1
+}
+
+self="$(readlink -f -- "${BASH_SOURCE[0]}")"
+repo="$(dirname -- "$(dirname -- "$self")")"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/moodrice"
+theme_roots=("$config/moodrice/themes" "$repo/themes")
+first_themes=(neon cozy dusk)
+
+theme_dir() {
+  local root
+  [[ "$1" =~ ^[a-z0-9-]+$ ]] || return 1
+  for root in "${theme_roots[@]}"; do
+    if [[ -d "$root/$1" ]]; then
+      printf '%s\n' "$root/$1"
+      return 0
+    fi
+  done
+  return 1
+}
+
+list_themes() {
+  local root dir name
+  local -A seen=()
+  for name in "${first_themes[@]}"; do
+    if theme_dir "$name" >/dev/null; then
+      printf '%s\n' "$name"
+      seen["$name"]=1
+    fi
+  done
+  for root in "${theme_roots[@]}"; do
+    for dir in "$root"/*/; do
+      [[ -d "$dir" ]] || continue
+      name="$(basename -- "$dir")"
+      if [[ "$name" =~ ^[a-z0-9-]+$ && -z "${seen[$name]:-}" ]]; then
+        printf '%s\n' "$name"
+      fi
+    done
+  done | LC_ALL=C sort -u
+}
+
+current() {
+  cat -- "$state/current" 2>/dev/null || echo none
+}
+
+label() {
+  local dir
+  dir="$(theme_dir "$1")"
+  if [[ -f "$dir/label" ]]; then
+    head -n1 -- "$dir/label"
+  else
+    printf '%s\n' "$1"
+  fi
+}
+
+# Sets $dir and $wallpaper, or stops before anything is changed.
+load_theme() {
+  local file
+  dir="$(theme_dir "$1")" || die "unknown theme: $1 (try: moodrice list)"
+  for file in hypr.lua kitty.conf noctalia.toml; do
+    [[ -f "$dir/$file" ]] || die "theme $1 has no $file"
+  done
+  if [[ -f "$dir/wallpaper.png" ]]; then
+    wallpaper="$dir/wallpaper.png"
+  elif [[ -f "$dir/wallpaper.jpg" ]]; then
+    wallpaper="$dir/wallpaper.jpg"
+  else
+    die "theme $1 has no wallpaper.png or wallpaper.jpg"
+  fi
+}
+
+# Copy via a temp file so a watching program never reads half a config.
+install_file() {
+  cp -- "$1" "$2.tmp"
+  mv -f -- "$2.tmp" "$2"
+}
+
+noctalia_msg() {
+  command -v noctalia >/dev/null && noctalia msg "$@" >/dev/null 2>&1
+}
+
+apply() {
+  local dir wallpaper live=1
+  load_theme "$1"
+
+  mkdir -p -- "$state" "$config/noctalia" "$config/kitty" "$config/hypr"
+  exec 9>"$state/lock"
+  flock -n 9 || return 0 # ignore key repeats while switching
+
+  noctalia_msg wallpaper-set "$wallpaper" || live=0
+  install_file "$dir/noctalia.toml" "$config/noctalia/zz-moodrice.toml"
+  if ((live)); then
+    noctalia_msg config-reload || live=0
+  fi
+  install_file "$dir/kitty.conf" "$config/kitty/moodrice-theme.conf"
+  install_file "$dir/hypr.lua" "$config/hypr/moodrice-theme.lua"
+  printf '%s\n' "$1" >"$state/current"
+  printf '%s\n' "$wallpaper" >"$state/wallpaper"
+
+  if ((live)); then
+    rm -f -- "$state/wallpaper-pending"
+    sleep 1 # let Noctalia write its new Hyprland colours first
+  else
+    : >"$state/wallpaper-pending"
+    echo "moodrice: Noctalia is not running; theme files written, the wallpaper follows at the next Hyprland start."
+  fi
+
+  if ! { command -v hyprctl >/dev/null && hyprctl reload >/dev/null 2>&1; }; then
+    echo "moodrice: Hyprland is not running; nothing to reload."
+  fi
+  # kitty re-reads its config on SIGUSR1.
+  if command -v pkill >/dev/null; then
+    pkill -USR1 -x -u "$(id -u)" kitty || true
+  fi
+}
+
+up_to_date() {
+  local dir wallpaper
+  load_theme "$1"
+  [[ ! -e "$state/wallpaper-pending" ]] &&
+    cmp -s -- "$dir/noctalia.toml" "$config/noctalia/zz-moodrice.toml" &&
+    cmp -s -- "$dir/kitty.conf" "$config/kitty/moodrice-theme.conf" &&
+    cmp -s -- "$dir/hypr.lua" "$config/hypr/moodrice-theme.lua" &&
+    [[ "$(cat -- "$state/wallpaper" 2>/dev/null)" == "$wallpaper" ]]
+}
+
+next_theme() {
+  local themes now i
+  mapfile -t themes < <(list_themes)
+  now="$(current)"
+  for i in "${!themes[@]}"; do
+    if [[ "${themes[i]}" == "$now" ]]; then
+      apply "${themes[(i + 1) % ${#themes[@]}]}"
+      return
+    fi
+  done
+  apply "${themes[0]}"
+}
+
+menu() {
+  local themes labels=() name pick i
+  command -v noctalia >/dev/null || die "the menu needs Noctalia; use: moodrice set <name>"
+  mapfile -t themes < <(list_themes)
+  for name in "${themes[@]}"; do
+    labels+=("$(label "$name")")
+  done
+  pick="$(printf '%s\n' "${labels[@]}" | noctalia dmenu -p Theme)" || return 0
+  for i in "${!labels[@]}"; do
+    if [[ "${labels[i]}" == "$pick" ]]; then
+      apply "${themes[i]}"
+      return
+    fi
+  done
+}
+
+# Noctalia is started alongside this, so give it time to answer.
+sync_wallpaper() {
+  local tries
+  [[ -e "$state/wallpaper-pending" ]] || return 0
+  for ((tries = 0; tries < 30; tries++)); do
+    if noctalia_msg config-reload; then
+      apply "$(current)"
+      return
+    fi
+    sleep 1
+  done
+}
+
+case "${1:-}" in
+list) list_themes ;;
+current) current ;;
+next) next_theme ;;
+menu) menu ;;
+set)
+  [[ $# -eq 2 ]] || die "usage: moodrice set <name>"
+  apply "$2"
+  ;;
+refresh) up_to_date "$(current)" || apply "$(current)" ;;
+sync) sync_wallpaper ;;
+-h | --help | help) usage ;;
+"")
+  usage >&2
+  exit 1
+  ;;
+-*) die "unknown option: $1" ;;
+*) apply "$1" ;;
+esac
